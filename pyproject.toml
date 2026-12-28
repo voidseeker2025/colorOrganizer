@@ -1,0 +1,102 @@
+[build-system]
+requires = ["setuptools>=75", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "desktop-color-organizer"
+version = "0.1.0"
+description = "Organize Windows desktop shortcuts by their icon colors."
+requires-python = ">=3.12"
+authors = []
+dependencies = [
+  "PySide6>=6.8,<7",
+  "pywin32>=306; platform_system == 'Windows'",
+  "comtypes>=1.4,<2; platform_system == 'Windows'",
+  "Pillow>=11,<13",
+  "numpy>=2,<3",
+  "scikit-image>=0.24,<1",
+  "scikit-learn>=1.5,<2",
+  "platformdirs>=4.2,<5",
+]
+
+[project.gui-scripts]
+desktop-color-organizer = "desktop_color_organizer.main:main"
+
+[project.optional-dependencies]
+dev = [
+  "pre-commit>=4,<5",
+  "pytest>=8,<10",
+  "pytest-cov>=5,<8",
+  "pytest-mock>=3.14,<4",
+  "pytest-qt>=4.4,<5",
+  "mypy>=1.11,<2",
+  "ruff>=0.8,<1",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["desktop_color_organizer*"]
+
+[tool.setuptools.package-data]
+desktop_color_organizer = ["py.typed"]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+addopts = "-ra --strict-config --strict-markers"
+testpaths = ["tests"]
+pythonpath = ["src"]
+qt_api = "pyside6"
+markers = [
+  "unit: isolated tests without real Windows side effects",
+  "ui: tests for Qt widgets and view models",
+  "integration: tests crossing module or operating-system boundaries",
+  "windows: tests that require a Windows desktop session",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["desktop_color_organizer"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+exclude_also = [
+  "if TYPE_CHECKING:",
+  "raise NotImplementedError",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests"]
+extend-exclude = [".venv", "build", "dist"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "C4", "PTH", "SIM", "RUF"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["desktop_color_organizer"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.mypy]
+python_version = "3.12"
+mypy_path = "src"
+packages = ["desktop_color_organizer"]
+strict = true
+exclude = "(^tests/|/fixtures/)"
+
+[[tool.mypy.overrides]]
+module = [
+  "PySide6.*",
+  "comtypes.*",
+  "pythoncom",
+  "pywintypes",
+  "skimage.*",
+  "sklearn.*",
+  "win32api",
+  "win32com.*",
+]
+ignore_missing_imports = true
